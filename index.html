@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Quản Lý Dự Án</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .num {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-emerald-50/50 via-neutral-50 to-neutral-100 text-neutral-800 min-h-screen antialiased p-4 sm:p-6">
+
+    <div class="max-w-7xl mx-auto space-y-4">
+        <header class="bg-white/90 backdrop-blur border border-neutral-200/80 rounded-xl px-4 py-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-semibold text-sm shadow-sm">
+                    PM
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-semibold text-neutral-900 leading-tight">Bảng quản lý dự án</h1>
+                    <p class="text-xs text-neutral-500">Tính ngày kết thúc và theo dõi thanh toán theo từng dự án</p>
+                </div>
+            </div>
+            <div class="inline-flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200/80 px-3 py-1.5 rounded-full self-start sm:self-auto">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span>Hôm nay:</span>
+                <span id="todayLabel" class="font-semibold num">--/--/----</span>
+            </div>
+        </header>
+
+        <!-- Quote cổ vũ tinh thần -->
+        <div class="bg-emerald-50/70 border border-emerald-200/70 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-emerald-900">
+            <p id="quoteText" class="italic font-medium leading-relaxed">“Làm xong một giai đoạn là mở khóa thêm một khoản tất toán.”</p>
+            <button type="button" onclick="nextQuote()" title="Đổi câu khác" class="shrink-0 px-2.5 py-1 rounded-md bg-white hover:bg-emerald-100/70 text-emerald-700 border border-emerald-200 font-medium transition cursor-pointer">
+                Đổi câu
+            </button>
+        </div>
+
+        <!-- Form thêm dự án -->
+        <section class="bg-white border border-neutral-200/90 rounded-xl p-4 shadow-sm">
+            <form onsubmit="addProject(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                <div class="sm:col-span-3">
+                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Tên dự án</label>
+                    <input type="text" id="newName" required placeholder="VD: App bán hàng" class="w-full px-3 py-2 bg-neutral-50/60 border border-neutral-300 rounded-lg text-sm transition focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Tổng tiền</label>
+                    <input type="number" id="newTotal" min="0" step="100000" value="30000000" required class="w-full px-3 py-2 bg-neutral-50/60 border border-neutral-300 rounded-lg text-sm num transition focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Ngày bắt đầu</label>
+                    <input type="date" id="newStart" required class="w-full px-3 py-2 bg-neutral-50/60 border border-neutral-300 rounded-lg text-sm num transition focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15">
+                </div>
+                <div class="sm:col-span-1">
+                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Số</label>
+                    <input type="number" id="newVal" min="1" max="120" value="3" required class="w-full px-2 py-2 bg-neutral-50/60 border border-neutral-300 rounded-lg text-sm text-center num transition focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15">
+                </div>
+                <div class="sm:col-span-2">
+                    <label class="block text-[11px] font-medium text-neutral-600 mb-1">Đơn vị</label>
+                    <select id="newUnit" class="w-full px-2.5 py-2 bg-neutral-50/60 border border-neutral-300 rounded-lg text-sm transition focus:bg-white focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15">
+                        <option value="months" selected>Tháng</option>
+                        <option value="weeks">Tuần</option>
+                        <option value="days">Ngày</option>
+                    </select>
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-medium px-3 py-2 rounded-lg shadow-sm transition cursor-pointer">
+                        + Thêm dự án
+                    </button>
+                </div>
+            </form>
+            <div class="mt-3.5 pt-3 border-t border-neutral-100 flex flex-wrap items-center justify-between gap-2 text-xs text-neutral-500">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none hover:text-neutral-700 transition">
+                    <input type="checkbox" id="inclusiveToggle" checked onchange="toggleInclusive()" class="rounded border-neutral-300 text-emerald-600 focus:ring-emerald-600">
+                    <span>Tính trọn ngày cuối (VD: 01/01 + 3 tháng → 31/03)</span>
+                </label>
+                <span id="summaryLabel" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70 font-medium num">0 dự án</span>
+            </div>
+        </section>
+
+        <!-- Bảng quản lý chính -->
+        <section class="bg-white border border-neutral-200/90 rounded-xl overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-neutral-50/70 border-b border-neutral-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div id="quickStats" class="flex flex-wrap items-center gap-2 num"></div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportBackup()" class="px-2.5 py-1 rounded-md bg-white hover:bg-emerald-50 text-neutral-700 hover:text-emerald-700 border border-neutral-200 hover:border-emerald-300 font-medium transition cursor-pointer">
+                        Sao lưu
+                    </button>
+                    <label class="px-2.5 py-1 rounded-md bg-white hover:bg-emerald-50 text-neutral-700 hover:text-emerald-700 border border-neutral-200 hover:border-emerald-300 font-medium transition cursor-pointer">
+                        Khôi phục
+                        <input type="file" id="backupInput" accept=".json,application/json" onchange="importBackup(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="exportCSV()" class="px-2.5 py-1 rounded-md bg-white hover:bg-emerald-50 text-neutral-700 hover:text-emerald-700 border border-neutral-200 hover:border-emerald-300 font-medium transition cursor-pointer">
+                        Xuất CSV
+                    </button>
+                    <button type="button" onclick="resetSample()" class="px-2.5 py-1 rounded-md bg-white hover:bg-neutral-100 text-neutral-500 border border-neutral-200 transition cursor-pointer">
+                        Mẫu mặc định
+                    </button>
+                </div>
+            </div>
+            <div id="backupNotice" class="hidden px-4 py-1.5 bg-emerald-50 border-b border-emerald-200/70 text-xs text-emerald-800"></div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse min-w-[1260px]">
+                    <thead class="sticky top-0 z-10">
+                        <tr class="bg-neutral-50/95 backdrop-blur border-b border-neutral-200 text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
+                            <th class="py-3 px-3 w-11 text-center">#</th>
+                            <th class="py-3 px-3 min-w-[190px]">Tên dự án</th>
+                            <th class="py-3 px-3 w-36">Từ ngày</th>
+                            <th class="py-3 px-3 w-36">Thời lượng</th>
+                            <th class="py-3 px-3 w-28">Đến ngày</th>
+                            <th class="py-3 px-3 w-36 text-right">Tổng tiền</th>
+                            <th class="py-3 px-3 w-44">Đầu GĐ</th>
+                            <th class="py-3 px-3 w-44">Cuối GĐ</th>
+                            <th class="py-3 px-3 w-36 text-right">Đã nhận</th>
+                            <th class="py-3 px-3 w-36 text-right">Còn lại</th>
+                            <th class="py-3 px-3 w-28 text-center">Trạng thái</th>
+                            <th class="py-3 px-3 w-40">Ghi chú</th>
+                            <th class="py-3 px-2 w-12 text-center"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody" class="divide-y divide-neutral-100"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'simple_project_table_v1';
+        const QUOTES = [
+            'Làm xong một giai đoạn là mở khóa thêm một khoản tất toán.',
+            'Đều tay từng ngày, deadline sẽ tự ngoan.',
+            'Không cần chạy nhanh nhất, chỉ cần bàn giao đúng hẹn và nhận đủ tiền.',
+            'Tập trung hoàn thành nốt task hôm nay, mai tính tiếp.',
+            'Kỷ luật một chút, cuối tháng tài khoản nhẹ đầu.'
+        ];
+        let quoteIdx = 0;
+        let data = { inclusive: true, projects: [] };
+        let draggedId = null;
+
+        function toISO(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function parseISO(str) {
+            if (!str || typeof str !== 'string') return new Date();
+            const parts = str.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return new Date();
+            const [y, m, d] = parts;
+            return new Date(y, m - 1, d);
+        }
+
+        function formatVN(date) {
+            if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '--/--/----';
+            const d = String(date.getDate()).padStart(2, '0');
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const y = date.getFullYear();
+            return `${d}/${m}/${y}`;
+        }
+
+        function addMonthsSafe(date, months) {
+            const res = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const targetMonth = res.getMonth() + months;
+            res.setDate(1);
+            res.setMonth(targetMonth);
+            const lastDay = new Date(res.getFullYear(), res.getMonth() + 1, 0).getDate();
+            res.setDate(Math.min(date.getDate(), lastDay));
+            return res;
+        }
+
+        function calcEndDate(startStr, val, unit, inclusive) {
+            const start = parseISO(startStr);
+            const n = Math.max(1, Number(val) || 1);
+            let end;
+            if (unit === 'months') {
+                end = addMonthsSafe(start, n);
+                if (inclusive) end.setDate(end.getDate() - 1);
+            } else if (unit === 'weeks') {
+                end = new Date(start);
+                end.setDate(end.getDate() + n * 7 - (inclusive ? 1 : 0));
+            } else {
+                end = new Date(start);
+                end.setDate(end.getDate() + n - (inclusive ? 1 : 0));
+            }
+            return end;
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function formatMoney(num) {
+            return (Number(num) || 0).toLocaleString('vi-VN') + ' đ';
+        }
+
+        function save() {
+            try {
+                if (typeof localStorage !== 'undefined') {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+                }
+            } catch (e) {
+                showNotice('Trình duyệt chặn lưu tự động, nhớ bấm Sao lưu JSON nhé.', true);
+            }
+        }
+
+        function load() {
+            try {
+                const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.projects)) {
+                        data = {
+                            inclusive: parsed.inclusive !== undefined ? Boolean(parsed.inclusive) : true,
+                            projects: parsed.projects.filter(p => p && typeof p === 'object').map((p, i) => ({
+                                id: String(p.id || 'p_' + i),
+                                name: String(p.name || 'Dự án'),
+                                phase: String(p.phase || 'Lập kế hoạch'),
+                                startDate: typeof p.startDate === 'string' && p.startDate ? p.startDate : toISO(new Date()),
+                                value: Math.max(1, Number(p.value) || 1),
+                                unit: ['months', 'weeks', 'days'].includes(p.unit) ? p.unit : 'months',
+                                totalAmount: Math.max(0, Number(p.totalAmount) || 0),
+                                depositAmount: Math.max(0, Number(p.depositAmount) || 0),
+                                depositPaid: Boolean(p.depositPaid),
+                                finalPaid: Boolean(p.finalPaid),
+                                note: String(p.note || '')
+                            }))
+                        };
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            const today = toISO(new Date());
+            data = {
+                inclusive: true,
+                projects: [
+                    {
+                        id: 'p1',
+                        name: 'Dự án mẫu 3 tháng',
+                        startDate: today,
+                        value: 3,
+                        unit: 'months',
+                        totalAmount: 30000000,
+                        depositAmount: 15000000,
+                        depositPaid: true,
+                        finalPaid: false,
+                        note: ''
+                    }
+                ]
+            };
+            save();
+        }
+
+        function addProject(e) {
+            e.preventDefault();
+            const name = document.getElementById('newName').value.trim();
+            const totalAmount = Math.max(0, Number(document.getElementById('newTotal').value) || 0);
+            const startDate = document.getElementById('newStart').value;
+            const value = Math.max(1, Number(document.getElementById('newVal').value) || 1);
+            const unit = document.getElementById('newUnit').value;
+            if (!name || !startDate) return;
+
+            data.projects.push({
+                id: 'p_' + Date.now(),
+                name,
+                startDate,
+                value,
+                unit,
+                totalAmount,
+                depositAmount: Math.round(totalAmount / 2),
+                depositPaid: false,
+                finalPaid: false,
+                note: ''
+            });
+            document.getElementById('newName').value = '';
+            save();
+            render();
+        }
+
+        function updateField(id, field, val) {
+            const p = data.projects.find(item => item.id === id);
+            if (!p) return;
+            if (field === 'value') p.value = Math.max(1, Number(val) || 1);
+            else if (field === 'totalAmount' || field === 'depositAmount') p[field] = Math.max(0, Number(val) || 0);
+            else if (field === 'depositPaid' || field === 'finalPaid') p[field] = Boolean(val);
+            else p[field] = val;
+            save();
+            render();
+        }
+
+        function removeProject(id) {
+            data.projects = data.projects.filter(item => item.id !== id);
+            save();
+            render();
+        }
+
+        function toggleInclusive() {
+            data.inclusive = document.getElementById('inclusiveToggle').checked;
+            save();
+            render();
+        }
+
+        function exportCSV() {
+            const headers = ['STT', 'Ten du an', 'Tu ngay', 'Den ngay', 'Tong tien', 'Dau GD', 'Da nhan dau GD', 'Cuoi GD', 'Da tat toan', 'Da nhan', 'Con lai', 'Ghi chu'];
+            const rows = data.projects.map((p, idx) => {
+                const end = calcEndDate(p.startDate, p.value, p.unit, data.inclusive);
+                const totalAmount = Math.max(0, Number(p.totalAmount) || 0);
+                const depositAmount = Math.min(totalAmount, Math.max(0, Number(p.depositAmount) || 0));
+                const finalAmount = Math.max(0, totalAmount - depositAmount);
+                const received = (p.depositPaid ? depositAmount : 0) + (p.finalPaid ? finalAmount : 0);
+                const remain = Math.max(0, totalAmount - received);
+                const cols = [
+                    idx + 1, p.name, p.startDate, toISO(end),
+                    totalAmount, depositAmount, p.depositPaid ? 'Co' : 'Khong',
+                    finalAmount, p.finalPaid ? 'Co' : 'Khong', received, remain, p.note || ''
+                ];
+                return cols.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bang-quan-ly-du-an-${toISO(new Date())}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function resetSample() {
+            localStorage.removeItem(STORAGE_KEY);
+            data = { inclusive: true, projects: [] };
+            load();
+            render();
+            showNotice('Đã khôi phục danh sách dự án mẫu mặc định.');
+        }
+
+        function showNotice(msg, isError = false) {
+            const el = document.getElementById('backupNotice');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = `px-4 py-1.5 border-b text-xs ${isError ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-emerald-50 border-emerald-200/70 text-emerald-800'}`;
+            clearTimeout(showNotice._timer);
+            showNotice._timer = setTimeout(() => {
+                el.className = 'hidden px-4 py-1.5 bg-emerald-50 border-b border-emerald-200/70 text-xs text-emerald-800';
+            }, 3500);
+        }
+
+        function exportBackup() {
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                data
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `sao-luu-du-an-${toISO(new Date())}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showNotice('Đã tải file sao lưu JSON.');
+        }
+
+        function importBackup(event) {
+            const input = event && event.target;
+            const file = input && input.files && input.files[0];
+            if (input) input.value = '';
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function() {
+                try {
+                    const parsed = JSON.parse(String(reader.result || ''));
+                    const candidate = parsed && Array.isArray(parsed.projects)
+                        ? parsed
+                        : (parsed && parsed.data && Array.isArray(parsed.data.projects) ? parsed.data : null);
+                    if (!candidate) {
+                        showNotice('File sao lưu không đúng định dạng.', true);
+                        return;
+                    }
+                    data = {
+                        inclusive: candidate.inclusive !== undefined ? Boolean(candidate.inclusive) : true,
+                        projects: candidate.projects
+                    };
+                    save();
+                    load();
+                    render();
+                    showNotice(`Đã khôi phục ${data.projects.length} dự án từ file sao lưu.`);
+                } catch (err) {
+                    showNotice('Không đọc được file sao lưu JSON.', true);
+                }
+            };
+            reader.onerror = function() {
+                showNotice('Lỗi khi đọc file sao lưu.', true);
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function nextQuote() {
+            quoteIdx = (quoteIdx + 1) % QUOTES.length;
+            const el = document.getElementById('quoteText');
+            if (el) el.textContent = `“${QUOTES[quoteIdx]}”`;
+        }
+
+        function render() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            document.getElementById('todayLabel').textContent = formatVN(today);
+            document.getElementById('inclusiveToggle').checked = data.inclusive;
+            document.getElementById('summaryLabel').textContent = `${data.projects.length} dự án`;
+
+            const stats = { running: 0, soon: 0, overdue: 0, settled: 0 };
+            data.projects.forEach(p => {
+                const start = parseISO(p.startDate);
+                const end = calcEndDate(p.startDate, p.value, p.unit, data.inclusive);
+                const totalAmount = Math.max(0, Number(p.totalAmount) || 0);
+                const depositAmount = Math.min(totalAmount, Math.max(0, Number(p.depositAmount) || 0));
+                const finalAmount = Math.max(0, totalAmount - depositAmount);
+                const received = (p.depositPaid ? depositAmount : 0) + (p.finalPaid ? finalAmount : 0);
+                const remain = Math.max(0, totalAmount - received);
+                const daysLeft = Math.ceil((end - today) / 86400000);
+
+                if (remain === 0 && totalAmount > 0) stats.settled++;
+                else if (today > end) stats.overdue++;
+                else if (today >= start && daysLeft <= 7) stats.soon++;
+                else if (today >= start) stats.running++;
+            });
+
+            document.getElementById('quickStats').innerHTML = `
+                <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">Đang chạy: <b>${stats.running}</b></span>
+                <span class="px-2 py-0.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200/80">Sắp kết thúc: <b>${stats.soon}</b></span>
+                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200/80">Quá hạn: <b>${stats.overdue}</b></span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white">Đã tất toán: <b>${stats.settled}</b></span>
+            `;
+
+            const tbody = document.getElementById('tableBody');
+            if (data.projects.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="13" class="py-8 text-center text-neutral-400">Chưa có dự án nào.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.projects.map((p, idx) => {
+                const start = parseISO(p.startDate);
+                const end = calcEndDate(p.startDate, p.value, p.unit, data.inclusive);
+
+                const totalAmount = Math.max(0, Number(p.totalAmount) || 0);
+                const depositAmount = Math.min(totalAmount, Math.max(0, Number(p.depositAmount) || 0));
+                const finalAmount = Math.max(0, totalAmount - depositAmount);
+                const received = (p.depositPaid ? depositAmount : 0) + (p.finalPaid ? finalAmount : 0);
+                const remain = Math.max(0, totalAmount - received);
+
+                let statusText = 'Đang chạy';
+                let statusCls = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+                const daysLeft = Math.ceil((end - today) / 86400000);
+                let subStatus = '';
+
+                if (remain === 0 && totalAmount > 0) {
+                    statusText = 'Đã tất toán';
+                    statusCls = 'bg-emerald-600 text-white shadow-xs';
+                } else if (today < start) {
+                    statusText = 'Chưa chạy';
+                    statusCls = 'bg-neutral-100 text-neutral-600 border border-neutral-200';
+                } else if (today > end) {
+                    statusText = 'Quá hạn';
+                    statusCls = 'bg-amber-50 text-amber-800 border border-amber-200';
+                    subStatus = `Trễ ${Math.abs(daysLeft)} ngày`;
+                } else if (daysLeft <= 7) {
+                    statusText = 'Sắp kết thúc';
+                    statusCls = 'bg-orange-50 text-orange-700 border border-orange-200';
+                    subStatus = daysLeft === 0 ? 'Hôm nay' : `Còn ${daysLeft} ngày`;
+                } else {
+                    subStatus = `Còn ${daysLeft} ngày`;
+                }
+
+                const paidPct = totalAmount > 0 ? Math.min(100, Math.round((received / totalAmount) * 100)) : 0;
+                const isDragging = draggedId === p.id;
+
+                return `
+                    <tr draggable="true" data-id="${p.id}" ondragstart="onDragStart(event, '${p.id}')" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event, '${p.id}')" ondragend="onDragEnd()" class="hover:bg-emerald-50/40 transition-colors group ${isDragging ? 'opacity-50 bg-emerald-50/60' : ''}">
+                        <td class="py-3 px-2 text-center text-neutral-400 text-xs num select-none">
+                            <div class="inline-flex items-center justify-center gap-1">
+                                <span title="Kéo để đổi thứ tự" class="cursor-grab active:cursor-grabbing text-neutral-300 group-hover:text-emerald-600 transition">⋮⋮</span>
+                                <span>${idx + 1}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <input type="text" value="${escapeHtml(p.name)}" onchange="updateField('${p.id}', 'name', this.value)" class="w-full bg-transparent border border-transparent hover:border-neutral-300 focus:border-emerald-600 focus:bg-white rounded-md px-2 py-1.5 font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition">
+                        </td>
+                        <td class="py-3 px-3">
+                            <input type="date" value="${p.startDate}" onchange="updateField('${p.id}', 'startDate', this.value)" class="w-full bg-transparent border border-transparent hover:border-neutral-300 focus:border-emerald-600 focus:bg-white rounded-md px-1.5 py-1 text-xs num focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition">
+                        </td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-1">
+                                <input type="number" min="1" max="120" value="${p.value}" onchange="updateField('${p.id}', 'value', this.value)" class="w-14 bg-neutral-50 border border-neutral-200 focus:border-emerald-600 focus:bg-white rounded-md px-1.5 py-1 text-xs text-center num focus:outline-none transition">
+                                <select onchange="updateField('${p.id}', 'unit', this.value)" class="bg-neutral-50 border border-neutral-200 focus:border-emerald-600 focus:bg-white rounded-md px-1.5 py-1 text-xs focus:outline-none transition">
+                                    <option value="months" ${p.unit === 'months' ? 'selected' : ''}>Tháng</option>
+                                    <option value="weeks" ${p.unit === 'weeks' ? 'selected' : ''}>Tuần</option>
+                                    <option value="days" ${p.unit === 'days' ? 'selected' : ''}>Ngày</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 font-medium whitespace-nowrap text-xs num text-neutral-700">${formatVN(end)}</td>
+                        <td class="py-3 px-3 text-right">
+                            <input type="number" min="0" step="100000" value="${totalAmount}" onchange="updateField('${p.id}', 'totalAmount', this.value)" class="w-full text-right bg-transparent border border-transparent hover:border-neutral-300 focus:border-emerald-600 focus:bg-white rounded-md px-2 py-1.5 text-xs font-medium num focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition">
+                        </td>
+                        <td class="py-3 px-3">
+                            <div class="flex flex-col gap-1.5 bg-neutral-50/80 border border-neutral-200/70 rounded-lg p-2">
+                                <input type="number" min="0" step="100000" value="${depositAmount}" onchange="updateField('${p.id}', 'depositAmount', this.value)" class="w-full text-right bg-white border border-neutral-200 focus:border-emerald-600 rounded px-1.5 py-1 text-xs num focus:outline-none transition">
+                                <label class="inline-flex items-center gap-1.5 text-[11px] text-neutral-600 cursor-pointer select-none">
+                                    <input type="checkbox" ${p.depositPaid ? 'checked' : ''} onchange="updateField('${p.id}', 'depositPaid', this.checked)" class="rounded border-neutral-300 text-emerald-600 focus:ring-emerald-600">
+                                    <span class="${p.depositPaid ? 'text-emerald-700 font-medium' : ''}">Đã nhận đầu GĐ</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <div class="flex flex-col gap-1.5 bg-neutral-50/80 border border-neutral-200/70 rounded-lg p-2 items-end">
+                                <span class="text-xs font-semibold text-neutral-800 num">${formatMoney(finalAmount)}</span>
+                                <label class="inline-flex items-center gap-1.5 text-[11px] text-neutral-600 cursor-pointer select-none">
+                                    <input type="checkbox" ${p.finalPaid ? 'checked' : ''} onchange="updateField('${p.id}', 'finalPaid', this.checked)" class="rounded border-neutral-300 text-emerald-600 focus:ring-emerald-600">
+                                    <span class="${p.finalPaid ? 'text-emerald-700 font-medium' : ''}">Đã tất toán</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-right whitespace-nowrap">
+                            <div class="text-xs font-semibold text-emerald-700 num">${formatMoney(received)}</div>
+                            <div class="mt-1.5 w-full h-1.5 bg-neutral-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full transition-all" style="width: ${paidPct}%"></div>
+                            </div>
+                            <div class="text-[10px] text-neutral-400 mt-0.5 num">${paidPct}%</div>
+                        </td>
+                        <td class="py-3 px-3 text-right font-semibold whitespace-nowrap text-xs num ${remain > 0 ? 'text-neutral-900' : 'text-emerald-600'}">${formatMoney(remain)}</td>
+                        <td class="py-3 px-3 text-center whitespace-nowrap">
+                            <span class="inline-block px-2.5 py-1 rounded-full text-[11px] font-medium ${statusCls}">${statusText}</span>
+                            ${subStatus ? `<div class="text-[10px] text-neutral-400 mt-0.5 num">${subStatus}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-3">
+                            <input type="text" value="${escapeHtml(p.note || '')}" placeholder="Ghi chú..." onchange="updateField('${p.id}', 'note', this.value)" class="w-full bg-transparent border border-transparent hover:border-neutral-300 focus:border-emerald-600 focus:bg-white rounded-md px-2 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600/15 transition">
+                        </td>
+                        <td class="py-3 px-2 text-center">
+                            <button onclick="removeProject('${p.id}')" title="Xóa dự án" class="w-7 h-7 rounded-md inline-flex items-center justify-center text-neutral-400 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">×</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function onDragStart(e, id) {
+            draggedId = id;
+            if (e.dataTransfer) {
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', id);
+            }
+        }
+
+        function onDragOver(e) {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+            const tr = e.currentTarget;
+            if (!tr || tr.dataset.id === draggedId) return;
+            const rect = tr.getBoundingClientRect();
+            const before = (e.clientY - rect.top) < rect.height / 2;
+            tr.classList.remove('border-t-2', 'border-t-emerald-600', 'border-b-2', 'border-b-emerald-600');
+            tr.classList.add(before ? 'border-t-2' : 'border-b-2', before ? 'border-t-emerald-600' : 'border-b-emerald-600');
+        }
+
+        function onDragLeave(e) {
+            e.currentTarget.classList.remove('border-t-2', 'border-t-emerald-600', 'border-b-2', 'border-b-emerald-600');
+        }
+
+        function onDrop(e, targetId) {
+            e.preventDefault();
+            const tr = e.currentTarget;
+            const rect = tr.getBoundingClientRect();
+            const before = (e.clientY - rect.top) < rect.height / 2;
+            tr.classList.remove('border-t-2', 'border-t-emerald-600', 'border-b-2', 'border-b-emerald-600');
+
+            const sourceId = draggedId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+            draggedId = null;
+            if (!sourceId || sourceId === targetId) return;
+
+            const fromIdx = data.projects.findIndex(p => p.id === sourceId);
+            const toIdx = data.projects.findIndex(p => p.id === targetId);
+            if (fromIdx === -1 || toIdx === -1) return;
+
+            const [moved] = data.projects.splice(fromIdx, 1);
+            let insertIdx = data.projects.findIndex(p => p.id === targetId);
+            if (!before) insertIdx += 1;
+            data.projects.splice(insertIdx, 0, moved);
+
+            save();
+            render();
+        }
+
+        function onDragEnd() {
+            draggedId = null;
+            document.querySelectorAll('#tableBody tr').forEach(tr => {
+                tr.classList.remove('border-t-2', 'border-t-emerald-600', 'border-b-2', 'border-b-emerald-600', 'opacity-50', 'bg-emerald-50/60');
+            });
+        }
+
+        function initApp() {
+            const startInput = document.getElementById('newStart');
+            if (startInput && !startInput.value) startInput.value = toISO(new Date());
+            quoteIdx = Math.floor(Math.random() * QUOTES.length);
+            const el = document.getElementById('quoteText');
+            if (el) el.textContent = `“${QUOTES[quoteIdx]}”`;
+            load();
+            render();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
